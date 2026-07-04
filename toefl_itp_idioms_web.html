@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>TOEFL ITP 숙어 암기장</title>
+<style>
+  :root{
+    --paper:#F7F2E7;
+    --card:#FFFDF7;
+    --ink:#26314A;
+    --ink-soft:#5B6478;
+    --line:#DCD3BE;
+    --mustard:#D9A441;
+    --mustard-dark:#9C7024;
+    --rose:#C0553F;
+    --sage:#6E8F5C;
+    --sage-dark:#3E5A30;
+    --shadow: 4px 4px 0 rgba(38,49,74,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .app{
+    font-family: Georgia, "Nanum Myeongjo", "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 28px 20px 40px;
+    border-radius: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .sans{ font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif; }
+
+  .masthead{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px; margin-bottom: 18px;
+  }
+  .masthead h1{
+    font-size: 24px; margin:0; letter-spacing:0.3px; font-weight:normal;
+  }
+  .masthead .sub{
+    font-family: -apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:12px; color:var(--ink-soft); margin-top:4px;
+  }
+  .overall{
+    text-align:right; font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+  }
+  .overall .num{ font-size:20px; font-weight:600; color:var(--mustard-dark); }
+  .overall .lbl{ font-size:11px; color:var(--ink-soft); }
+
+  .tabs{
+    display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:18px;
+    scrollbar-width: thin;
+  }
+  .tab{
+    flex: 0 0 auto;
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:12px;
+    padding: 8px 10px 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-bottom: 3px solid var(--line);
+    border-radius: 6px 6px 3px 3px;
+    cursor:pointer;
+    color: var(--ink-soft);
+    min-width:44px;
+    text-align:center;
+    position:relative;
+    transition: transform .12s ease;
+  }
+  .tab:hover{ transform: translateY(-2px); }
+  .tab .d{ display:block; font-weight:600; color:var(--ink); font-size:13px; }
+  .tab.active{ border-bottom-color: var(--mustard); background:#fff; }
+  .tab.done::after{
+    content:"✓"; position:absolute; top:2px; right:4px; font-size:9px; color:var(--sage-dark);
+  }
+
+  .stage{ position:relative; }
+  .progressbar{
+    height:5px; background:var(--line); border-radius:3px; margin-bottom:16px; overflow:hidden;
+  }
+  .progressbar > div{ height:100%; background:var(--mustard); transition: width .3s ease; }
+
+  .cardwrap{ perspective: 1400px; margin-bottom:16px; }
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    min-height: 230px;
+    padding: 30px 26px;
+    cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    transition: box-shadow .15s ease;
+  }
+  .card:active{ box-shadow: 2px 2px 0 rgba(38,49,74,0.08); }
+  .cardtag{
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .idiom{ font-size:27px; line-height:1.3; }
+  .meaning{ font-size:22px; color:var(--mustard-dark); margin-bottom:14px; }
+  .example{
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:14px; color: var(--ink-soft); font-style: italic; max-width: 480px;
+  }
+  .hint{
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:11px; color:var(--ink-soft); text-align:center; margin-bottom:14px;
+  }
+
+  .speakbtn{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--line);
+    background:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    color: var(--mustard-dark); font-size:15px; flex:0 0 auto; vertical-align:middle;
+  }
+  .speakbtn:hover{ border-color: var(--mustard); }
+  .speakbtn:active{ transform: scale(0.94); }
+  .speakbtn.small{ width:24px; height:24px; font-size:11px; margin-left:6px; }
+  .idiomrow{ display:flex; align-items:center; justify-content:center; gap:10px; }
+  .examplerow{ display:flex; align-items:flex-start; justify-content:center; gap:6px; max-width:480px; }
+
+  .actions{ display:flex; gap:10px; }
+  .btn{
+    flex:1; font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:14px; padding: 12px 10px; border-radius:7px; cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+  }
+  .btn:hover{ filter:brightness(0.97); }
+  .btn.review{ border-color: var(--rose); color:var(--rose); }
+  .btn.known{ background: var(--sage); border-color:var(--sage); color:#fff; }
+  .btn.quiet{ background:transparent; border-color:transparent; color:var(--ink-soft); text-decoration:underline; }
+
+  .stamp{
+    position:absolute; top:14px; right:18px;
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:11px; font-weight:700; letter-spacing:1px;
+    color: var(--sage-dark); border:2px solid var(--sage-dark);
+    padding:2px 8px; border-radius:4px; transform: rotate(8deg);
+    opacity:0; transition: opacity .2s ease;
+  }
+  .stamp.show{ opacity:0.85; }
+
+  .quizbar{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif; font-size:12px; color:var(--ink-soft);
+  }
+  .qbtn{
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif; font-size:12px;
+    background:transparent; border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; color:var(--ink);
+  }
+  .qbtn.on{ background: var(--ink); color:#fff; border-color:var(--ink); }
+
+  .qcard{
+    background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow);
+    padding:26px; margin-bottom:14px;
+  }
+  .qidiom{ font-size:22px; text-align:center; margin-bottom:18px; }
+  .qopt{
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif; font-size:14px;
+    display:block; width:100%; text-align:left; padding:11px 14px; margin-bottom:8px;
+    border:1px solid var(--line); border-radius:7px; background:#fff; cursor:pointer; color:var(--ink);
+  }
+  .qopt:hover{ border-color: var(--mustard); }
+  .qopt.correct{ background:#EDF3E7; border-color:var(--sage); color:var(--sage-dark); }
+  .qopt.wrong{ background:#F8EAE6; border-color:var(--rose); color:var(--rose); }
+  .qfoot{ text-align:center; font-family:-apple-system,"Apple SD Gothic Neo",sans-serif; font-size:13px; color:var(--ink-soft); }
+
+  .empty{
+    text-align:center; padding:40px 20px; font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;
+    color: var(--ink-soft);
+  }
+  .empty .big{ font-size:34px; margin-bottom:8px; }
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#1B2030; --card:#242A3D; --ink:#EDEAE0; --ink-soft:#A7ACC0;
+      --line:#3A415A; --shadow: 4px 4px 0 rgba(0,0,0,0.25);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="masthead">
+    <div>
+      <h1>TOEFL ITP 숙어 암기장</h1>
+      <div class="sub">14일 · 하루 20개 · 총 280개 숙어</div>
+    </div>
+    <div class="overall">
+      <div class="num" id="overallNum">0 / 280</div>
+      <div class="lbl">외운 숙어</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="quizbar">
+    <span id="dayLabel"></span>
+    <div>
+      <button class="qbtn on" id="modeCard">카드</button>
+      <button class="qbtn" id="modeQuiz">퀴즈</button>
+    </div>
+  </div>
+
+  <div class="progressbar"><div id="progFill" style="width:0%"></div></div>
+
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+const IDIOMS = [
+["under the weather","몸이 안 좋은","I'm feeling a bit under the weather today, so I might skip class."],
+["hit the books","열심히 공부하다","Finals start Monday, so I need to hit the books this weekend."],
+["break the ice","어색한 분위기를 깨다","He told a joke to break the ice at the start of the meeting."],
+["call it a day","하루 일을 마치다, 그만하다","We've finished the main task, so let's call it a day."],
+["piece of cake","식은 죽 먹기","Don't worry about the quiz, it's a piece of cake."],
+["cost an arm and a leg","매우 비싸다","That new laptop cost an arm and a leg."],
+["once in a blue moon","아주 가끔","She only visits her hometown once in a blue moon."],
+["speak of the devil","호랑이도 제 말 하면 온다","Speak of the devil, here comes Tom now."],
+["hang in there","조금만 참고 버텨라","I know it's tough, but hang in there, the exam is almost over."],
+["see eye to eye","의견이 일치하다","The two professors finally see eye to eye on the new policy."],
+["get cold feet","겁을 먹다, 망설이다","He got cold feet right before his presentation."],
+["let the cat out of the bag","비밀을 무심코 누설하다","She let the cat out of the bag about the surprise party."],
+["on the ball","유능한, 정신을 바짝 차린","Our new assistant is really on the ball with scheduling."],
+["under the table","은밀히, 부정한 방법으로","The deal was made under the table without any paperwork."],
+["by the skin of one's teeth","간신히, 아슬아슬하게","I passed the exam by the skin of my teeth."],
+["bite the bullet","이를 악물고 견디다","We just have to bite the bullet and finish the report tonight."],
+["burn the midnight oil","밤늦게까지 공부(일)하다","She burned the midnight oil preparing for the TOEFL test."],
+["add fuel to the fire","불난 집에 부채질하다","His comment only added fuel to the fire during the argument."],
+["hit the sack","잠자리에 들다","It's late, I'm going to hit the sack."],
+["make ends meet","겨우 먹고 살다, 수지를 맞추다","With two part-time jobs, she barely makes ends meet."],
+["put up with","참다, 견디다","I can't put up with this noise any longer."],
+["keep an eye on","지켜보다, 감시하다","Could you keep an eye on my bag while I get coffee?"],
+["in the long run","결국에는, 장기적으로","Studying idioms daily will help you in the long run."],
+["cut corners","비용이나 노력을 줄여 대충 하다","The contractor cut corners, and the roof started leaking."],
+["give someone the benefit of the doubt","일단 믿어 주다","I'll give him the benefit of the doubt this time."],
+["beat around the bush","돌려서 말하다, 요점을 피하다","Stop beating around the bush and tell me what happened."],
+["actions speak louder than words","말보다 행동이 중요하다","He always says he'll help, but actions speak louder than words."],
+["a blessing in disguise","전화위복, 뜻밖의 좋은 결과","Losing that job was a blessing in disguise."],
+["break a leg","행운을 빌어","Break a leg at your audition tomorrow!"],
+["call it quits","그만두다, 포기하다","After three failed attempts, he decided to call it quits."],
+["cut to the chase","본론으로 들어가다","Let's cut to the chase and talk about the budget."],
+["drop the ball","실수하다, 일을 그르치다","The team dropped the ball on the client's request."],
+["get the ball rolling","일을 시작하다","Let's get the ball rolling on the new project."],
+["hit the nail on the head","정곡을 찌르다","Your analysis really hit the nail on the head."],
+["it's not rocket science","그리 어려운 일이 아니다","Setting up the printer isn't rocket science."],
+["jump on the bandwagon","유행에 편승하다","Many companies jumped on the bandwagon of electric cars."],
+["kill two birds with one stone","일석이조, 한 번에 두 가지를 해결하다","By walking to work, I kill two birds with one stone."],
+["last but not least","마지막이지만 중요한","And last but not least, I'd like to thank my advisor."],
+["miss the boat","기회를 놓치다","If you don't apply now, you might miss the boat."],
+["on the same page","의견이 일치하는, 같은 생각인","Let's make sure we're on the same page before we start."],
+["out of the blue","갑자기, 예상치 못하게","He called me out of the blue after years of silence."],
+["pull someone's leg","놀리다, 농담하다","Relax, I'm just pulling your leg."],
+["rain check","다음을 기약함","Can I take a rain check on dinner tonight?"],
+["read between the lines","행간을 읽다, 숨은 뜻을 파악하다","You have to read between the lines to understand his answer."],
+["sit on the fence","중립을 지키다, 결정을 미루다","He always sits on the fence during debates."],
+["spill the beans","비밀을 누설하다","Someone spilled the beans about the surprise party."],
+["take it with a grain of salt","곧이곧대로 믿지 않다","You should take his stories with a grain of salt."],
+["the ball is in your court","이제 결정은 네 몫이다","I've made my offer, so the ball is in your court now."],
+["throw in the towel","포기하다","After months of losses, the company threw in the towel."],
+["up in the air","미정인, 불확실한","Our vacation plans are still up in the air."],
+["a piece of the pie","몫, 이익의 일부","Every investor wants a piece of the pie."],
+["against the clock","시간에 쫓겨서","The rescue team worked against the clock to find survivors."],
+["back to square one","원점으로","Our plan fell through, so we're back to square one."],
+["barking up the wrong tree","엉뚱한 사람을 의심하다, 헛다리 짚다","If you think I took your pen, you're barking up the wrong tree."],
+["behind the eight ball","불리한 상황에 처한","After the delay, we're behind the eight ball on this project."],
+["below the belt","부당한, 비열한","That comment about her family was below the belt."],
+["bend over backwards","최선을 다하다, 갖은 애를 쓰다","She bends over backwards to help her students."],
+["best of both worlds","두 가지의 장점을 다 가진 상태","Working from a cafe gives me the best of both worlds."],
+["bite off more than you can chew","자기 능력 이상의 일을 떠맡다","He bit off more than he could chew with three jobs."],
+["blow off steam","스트레스를 풀다","I go for a run to blow off steam after work."],
+["burn bridges","관계를 완전히 끊다","Don't burn bridges when you leave a job."],
+["by the book","규칙대로, 원칙대로","The new manager does everything by the book."],
+["caught red-handed","현장에서 딱 걸리다","The thief was caught red-handed by security cameras."],
+["come rain or shine","어떤 상황에서도, 날씨에 상관없이","We meet every Friday, come rain or shine."],
+["cross that bridge when you come to it","그 문제는 그때 가서 생각하다","We don't need to worry about that now; we'll cross that bridge when we come to it."],
+["cry over spilled milk","이미 엎질러진 물을 두고 슬퍼하다","There's no use crying over spilled milk, let's move forward."],
+["curiosity killed the cat","지나친 호기심은 화를 부른다","Curiosity killed the cat, so be careful what you ask about."],
+["cut someone some slack","봐주다, 너그럽게 대하다","She's new here, so cut her some slack."],
+["down to earth","소탈한, 현실적인","Despite his fame, the actor is very down to earth."],
+["draw the line","선을 긋다, 한계를 정하다","I draw the line at working on weekends."],
+["drive someone up the wall","몹시 화나게 하다","His constant complaining drives me up the wall."],
+["easy does it","조심해서, 천천히 해라","Easy does it with that heavy box."],
+["every cloud has a silver lining","고생 끝에 낙이 온다","Losing the game was hard, but every cloud has a silver lining."],
+["face the music","결과를 받아들이다, 책임을 지다","It's time to face the music and admit our mistake."],
+["fit like a glove","꼭 맞다","The new job fits her like a glove."],
+["get out of hand","통제 불능이 되다","The party got out of hand after midnight."],
+["get the hang of it","요령을 터득하다","It took a while, but I finally got the hang of it."],
+["get your act together","정신 차리고 잘하다","You need to get your act together before the deadline."],
+["give someone a hand","도와주다","Could you give me a hand with these boxes?"],
+["go back to the drawing board","처음부터 다시 시작하다","The plan failed, so it's back to the drawing board."],
+["go the extra mile","특별히 더 노력하다","Our teacher always goes the extra mile for her students."],
+["hang on","기다려, 잠깐만","Hang on, I'll be right there."],
+["have a lot on one's plate","할 일이 많다","I can't take on more work, I already have a lot on my plate."],
+["hit the road","출발하다, 떠나다","We should hit the road before traffic gets bad."],
+["hold your horses","서두르지 마라","Hold your horses, we still need to check the details."],
+["in hot water","곤경에 처한","He's in hot water after missing the deadline again."],
+["in the same boat","같은 처지인","Don't worry, we're all in the same boat with this assignment."],
+["it takes two to tango","둘 다에게 책임이 있다","Don't blame only him, it takes two to tango."],
+["jump the gun","성급하게 행동하다","Let's not jump the gun before we see the results."],
+["keep your chin up","기운 내라, 낙담하지 마라","Keep your chin up, things will get better."],
+["keep your fingers crossed","행운을 빌다","I'll keep my fingers crossed for your interview."],
+["know the ropes","요령을 알다, 익숙하다","After a month, she really knows the ropes now."],
+["lend a hand","도와주다","Could you lend a hand moving this desk?"],
+["let sleeping dogs lie","긁어 부스럼 만들지 않다","It's an old argument, so just let sleeping dogs lie."],
+["long shot","성공 가능성이 낮은 시도","Applying to that school is a long shot, but worth trying."],
+["make a long story short","간단히 말하면","To make a long story short, we missed the flight."],
+["no pain no gain","고통 없이는 얻는 것도 없다","Training every day is hard, but no pain, no gain."],
+["off the hook","곤경에서 벗어난, 책임을 면한","Thanks to your help, I'm off the hook for this report."],
+["on the fence","결정을 못 내린, 중립적인","I'm still on the fence about which class to take."],
+["on thin ice","위태로운 상황에 처한","After the last mistake, he's on thin ice with his boss."],
+["once and for all","이번에 완전히, 확실하게","Let's settle this argument once and for all."],
+["out of the woods","위기를 벗어난","The patient is out of the woods after surgery."],
+["over the moon","매우 기쁜","She was over the moon when she got the scholarship."],
+["pass the buck","책임을 남에게 전가하다","Instead of solving the problem, he just passed the buck."],
+["pull yourself together","정신 차려라, 침착해라","Pull yourself together, we still have work to do."],
+["put all your eggs in one basket","한 가지에 모든 것을 걸다","Don't put all your eggs in one basket; apply to several schools."],
+["rule of thumb","경험 법칙, 대략적인 기준","As a rule of thumb, review your notes within 24 hours."],
+["run out of steam","기운이 빠지다, 동력을 잃다","The project ran out of steam after the funding was cut."],
+["see the light at the end of the tunnel","희망이 보이다","After weeks of studying, I finally see the light at the end of the tunnel."],
+["shape up or ship out","잘하든지 아니면 그만두든지","The coach told the players to shape up or ship out."],
+["shoot yourself in the foot","자기 무덤을 파다, 자충수를 두다","By lying to the client, he shot himself in the foot."],
+["speak your mind","솔직히 말하다","Don't be afraid to speak your mind in the meeting."],
+["steal someone's thunder","남의 공을 가로채다","She stole his thunder by announcing the news first."],
+["stick to your guns","소신을 지키다","Even under pressure, she stuck to her guns."],
+["take a rain check","다음 기회로 미루다","I'm tired tonight, can I take a rain check on the movie?"],
+["take the bull by the horns","정면으로 부딪치다, 과감히 행동하다","He decided to take the bull by the horns and confront the issue."],
+["the last straw","더 이상 참을 수 없게 만드는 마지막 한 가지","His constant lateness was the last straw for the manager."],
+["through thick and thin","좋을 때나 나쁠 때나","They've stayed friends through thick and thin."],
+["tie the knot","결혼하다","They finally tied the knot last summer."],
+["time flies","시간이 빨리 간다","Time flies when you're having fun."],
+["to make matters worse","설상가상으로","It started raining, and to make matters worse, we lost the map."],
+["turn a blind eye","못 본 척하다, 묵인하다","The manager turned a blind eye to the minor mistakes."],
+["under one's belt","경험이나 성취로 갖춘","With five years of experience under her belt, she got the promotion."],
+["up to par","기준에 맞는, 평소 수준의","His performance today wasn't up to par."],
+["wrap your head around something","이해하다, 납득하다","I can't wrap my head around this math problem."],
+["you can't judge a book by its cover","겉모습으로 판단할 수 없다","He seemed shy at first, but you can't judge a book by its cover."],
+["a dime a dozen","흔해 빠진, 아주 흔한","Coffee shops like this are a dime a dozen downtown."],
+["a fish out of water","낯선 환경에서 어색해하는 사람","At the formal dinner, he felt like a fish out of water."],
+["a leopard can't change its spots","사람의 본성은 바뀌지 않는다","He promised to change, but a leopard can't change its spots."],
+["a taste of your own medicine","자업자득","She finally got a taste of her own medicine when they ignored her."],
+["all ears","경청하는, 귀 기울여 듣는","Go ahead, I'm all ears."],
+["all thumbs","손재주가 없는, 서투른","I'm all thumbs when it comes to fixing electronics."],
+["as easy as pie","매우 쉬운","This puzzle is as easy as pie."],
+["at the drop of a hat","즉시, 지체 없이","He'll help you at the drop of a hat."],
+["back on track","다시 정상 궤도로","After the setback, the project is finally back on track."],
+["barking mad","완전히 미친, 정신 나간","Driving in that storm would be barking mad."],
+["bark up the wrong tree","엉뚱한 곳에서 찾다, 잘못 짚다","If you think I broke it, you're barking up the wrong tree."],
+["beat a dead horse","헛수고를 하다, 끝난 일을 계속 논하다","We've discussed this already, let's not beat a dead horse."],
+["behind schedule","예정보다 늦은","The construction project is three weeks behind schedule."],
+["beyond a shadow of a doubt","의심의 여지 없이","He proved his innocence beyond a shadow of a doubt."],
+["bite the dust","실패하다, 망하다","Another small business bit the dust this year."],
+["break even","본전치기하다, 손익이 없다","The store finally broke even after a slow year."],
+["burn the candle at both ends","무리하게 일하다, 몸을 혹사하다","Working two jobs and studying, he's burning the candle at both ends."],
+["by and large","대체로, 전반적으로","By and large, the students enjoyed the new curriculum."],
+["call the shots","결정권을 가지다, 지휘하다","In this office, the director calls the shots."],
+["clear the air","오해를 풀다","They talked it out to clear the air after the argument."],
+["come to terms with","받아들이다, 수긍하다","It took time for him to come to terms with the news."],
+["cool as a cucumber","매우 침착한","Even during the crisis, she stayed cool as a cucumber."],
+["cut someone off","말을 끊다, 관계를 끊다","He cut me off before I could finish my sentence."],
+["down in the dumps","우울한, 기운이 없는","She's been down in the dumps since the breakup."],
+["drag your feet","꾸물거리다, 일을 미루다","Stop dragging your feet and finish the report."],
+["drop by","잠깐 들르다","Feel free to drop by anytime this weekend."],
+["eat your words","자신이 한 말을 취소하다","He had to eat his words after being proven wrong."],
+["eleventh hour","막판, 마지막 순간","The deal was finally signed at the eleventh hour."],
+["face to face","직접 대면하여","It's better to discuss this face to face."],
+["fall through","무산되다, 실패하다","Our travel plans fell through because of the weather."],
+["far cry from","~와는 거리가 먼","This apartment is a far cry from what we expected."],
+["feel free","편하게 ~하다, 마음대로 하다","Feel free to ask questions during the lecture."],
+["figure out","이해하다, 알아내다","I can't figure out how this machine works."],
+["fill in for","대신하다, 대타를 하다","Can you fill in for me at tomorrow's meeting?"],
+["find your feet","적응하다, 자리를 잡다","It took a month for the new employee to find her feet."],
+["first come, first served","선착순","Tickets are available on a first come, first served basis."],
+["flip a coin","동전을 던져 결정하다","Let's just flip a coin to decide who goes first."],
+["food for thought","생각할 거리, 숙고할 문제","The lecture gave the students a lot of food for thought."],
+["for the time being","당분간, 우선은","We'll stay in this apartment for the time being."],
+["get a kick out of","~에서 큰 재미를 느끼다","He gets a kick out of solving puzzles."],
+["get away with","처벌받지 않고 나쁜 짓을 하다","She got away with skipping the meeting."],
+["get down to business","본격적으로 일을 시작하다","Enough small talk, let's get down to business."],
+["get in touch","연락하다","Please get in touch if you have any questions."],
+["get on someone's nerves","신경을 거스르다, 짜증나게 하다","His loud typing really gets on my nerves."],
+["get the picture","이해하다, 상황을 파악하다","I get the picture, you don't want to go."],
+["get to the point","요점을 말하다","Please get to the point, we're short on time."],
+["give it a shot","시도해 보다","I've never tried skiing, but I'll give it a shot."],
+["go with the flow","흐름에 따르다, 순응하다","She's easygoing and always goes with the flow."],
+["hands down","단연코, 확실히","That was hands down the best meal I've had this year."],
+["have a change of heart","마음이 바뀌다","He had a change of heart and decided to stay."],
+["head over heels","홀딱 반한, 깊이 사랑에 빠진","They fell head over heels for each other in college."],
+["hit or miss","되든 안 되든, 성패가 불확실한","This recipe is hit or miss depending on the oven."],
+["hold on","기다려, 잠깐만","Hold on, let me check the schedule."],
+["in a nutshell","간단히 말하면, 요약하면","In a nutshell, the meeting was a success."],
+["in charge of","~을 책임지는, 담당하는","She's in charge of the marketing team."],
+["in no time","순식간에, 곧","We'll finish this project in no time."],
+["in the nick of time","아슬아슬하게 제때","He arrived in the nick of time for the interview."],
+["keep in mind","명심하다, 유의하다","Keep in mind that the library closes at nine."],
+["keep it up","계속 잘 해라","Great work on the presentation, keep it up."],
+["keep tabs on","감시하다, 예의주시하다","The manager keeps tabs on every project's progress."],
+["kick the bucket","죽다","The old car finally kicked the bucket last winter."],
+["know something like the back of your hand","훤히 알다, 잘 알다","She knows this neighborhood like the back of her hand."],
+["lay off","해고하다","The company had to lay off several employees."],
+["leave no stone unturned","백방으로 노력하다, 모든 수단을 다하다","The detective left no stone unturned in the investigation."],
+["lose track of","놓치다, 잊어버리다","I lost track of time while reading."],
+["make a scene","소란을 피우다","He made a scene when his order was wrong."],
+["make up your mind","결정하다, 마음을 정하다","You need to make up your mind by tomorrow."],
+["mixed feelings","복잡한 감정, 착잡한 심경","I have mixed feelings about moving to a new city."],
+["no strings attached","조건 없는, 부담 없는","The gift came with no strings attached."],
+["not my cup of tea","내 취향이 아닌","Horror movies are not my cup of tea."],
+["off the top of one's head","즉석에서, 바로 떠오르는 대로","Off the top of my head, I can think of three examples."],
+["on the spot","즉석에서, 그 자리에서","She answered the tough question on the spot."],
+["on the spur of the moment","즉흥적으로","We decided to go on the spur of the moment."],
+["once in a while","가끔, 때때로","We meet for coffee once in a while."],
+["out of order","고장난","The elevator has been out of order all week."],
+["out of place","어울리지 않는, 부적절한","Wearing jeans to the formal event felt out of place."],
+["out of the question","불가능한, 논의할 가치도 없는","Skipping the exam is out of the question."],
+["par for the course","예상된 일, 흔히 있는 일","Delays like this are par for the course in construction."],
+["pass with flying colors","우수한 성적으로 통과하다","She passed the driving test with flying colors."],
+["play it by ear","임기응변으로 하다, 상황을 보고 정하다","We don't have a plan, so let's just play it by ear."],
+["pull strings","연줄을 이용하다, 뒤에서 힘을 쓰다","He pulled some strings to get the tickets."],
+["put off","미루다, 연기하다","Don't put off your homework until the last minute."],
+["put your foot in your mouth","실언을 하다","I really put my foot in my mouth at the dinner party."],
+["right off the bat","즉시, 곧바로","She knew the answer right off the bat."],
+["run into","우연히 만나다","I ran into an old friend at the grocery store."],
+["save for a rainy day","만약을 위해 저축하다","It's wise to save some money for a rainy day."],
+["second thoughts","다시 생각함, 재고","I'm having second thoughts about the trip."],
+["sleep on it","하룻밤 자며 생각해 보다","Let me sleep on it before I give you my answer."],
+["slip your mind","깜빡 잊다","Sorry, your birthday completely slipped my mind."],
+["sooner or later","조만간, 머지않아","Sooner or later, we'll have to make a decision."],
+["stand out","눈에 띄다, 두드러지다","Her essay stood out among all the applications."],
+["take a break","휴식을 취하다","Let's take a break before continuing the meeting."],
+["take for granted","당연하게 여기다","Don't take your health for granted."],
+["take into account","고려하다, 참작하다","We need to take the weather into account for the trip."],
+["take one's time","서두르지 않다, 천천히 하다","There's no rush, take your time."],
+["talk someone into","설득하여 ~하게 하다","She talked me into joining the club."],
+["the tip of the iceberg","빙산의 일각","These complaints are just the tip of the iceberg."],
+["think outside the box","창의적으로 생각하다, 틀을 벗어나 생각하다","The team was encouraged to think outside the box."],
+["throw a party","파티를 열다","We're throwing a party for her graduation."],
+["tip of the tongue","말이 혀끝에서 맴도는, 생각이 날 듯 말 듯 한","Her name is on the tip of my tongue."],
+["touch base","연락하다, 잠깐 이야기를 나누다","Let's touch base next week about the schedule."],
+["turn down","거절하다","He turned down the job offer."],
+["turn out","밝혀지다, 결과가 ~이 되다","The weather turned out to be better than expected."],
+["under construction","공사 중인","This road has been under construction for months."],
+["up for grabs","누구나 가질 수 있는, 임자가 없는","The last seat is up for grabs."],
+["up to date","최신의, 최신 정보를 반영한","Make sure your software is up to date."],
+["weigh your options","선택지를 저울질하다, 신중히 검토하다","Take some time to weigh your options before deciding."],
+["wear and tear","마모, 소모","The old furniture shows signs of wear and tear."],
+["what's the catch","숨겨진 함정이 뭐야, 조건이 뭐야","This deal sounds great, but what's the catch?"],
+["wrap up","마무리하다","Let's wrap up the meeting in five minutes."],
+["year in, year out","해마다, 매년 되풀이하여","He plants the same crops year in, year out."],
+["zero in on","~에 초점을 맞추다, 집중하다","The report zeroed in on the main cause of the delay."],
+["a stone's throw away","아주 가까운, 지척인","The station is just a stone's throw away from here."],
+["against all odds","모든 역경을 딛고","Against all odds, the team won the championship."],
+["at all costs","어떤 대가를 치르더라도","We must finish the project on time at all costs."],
+["at loose ends","할 일이 없어 지루한, 방향을 못 잡은","After graduating, he felt at loose ends for a while."],
+["at stake","위태로운, 걸려 있는","Her reputation is at stake if the project fails."],
+["bark orders","명령을 퍼붓듯 내리다","The coach barked orders throughout the practice."],
+["birds of a feather flock together","유유상종, 끼리끼리 모인다","Those two are always together, birds of a feather flock together."],
+["bring to light","밝히다, 드러내다","The investigation brought new evidence to light."],
+["call it even","비긴 걸로 하다, 셈을 청산하다","You paid for lunch, so let's call it even."],
+["change of pace","기분 전환, 변화","Working outdoors is a nice change of pace."],
+["come to light","밝혀지다, 드러나다","New details came to light during the trial."],
+["costs a fortune","큰돈이 들다","That designer bag costs a fortune."],
+["cut it close","아슬아슬하게 시간을 맞추다","We cut it close but made the flight."],
+["down the drain","헛되이 되는, 낭비되는","All that effort went down the drain when the project was cancelled."],
+["draw a blank","기억이 안 나다, 생각이 안 나다","I tried to remember his name, but I drew a blank."],
+["drive a hard bargain","유리한 조건으로 흥정하다","The buyer drove a hard bargain during negotiations."],
+["easier said than done","말은 쉽지만 행동은 어렵다","Saving money sounds easy, but it's easier said than done."],
+["every other day","하루 걸러, 이틀에 한 번","She goes jogging every other day."],
+["fall behind","뒤처지다","If you miss classes, you'll fall behind."],
+["fall for it","속아 넘어가다","It was an obvious trick, but he fell for it anyway."],
+["get a word in edgewise","끼어들어 말하다, 겨우 한마디 하다","He talked so much that I couldn't get a word in edgewise."],
+["get the ax","해고당하다","Several workers got the ax during the layoffs."],
+["give someone a ring","전화하다","Give me a ring when you arrive."],
+["hit close to home","정곡을 찌르다, 남 일 같지 않다","Her story about job loss hit close to home for many of us."],
+["hold water","이치에 맞다, 타당하다","His excuse doesn't hold water."],
+["in a bind","곤경에 처한","I'm in a bind, my car broke down this morning."],
+["in the works","진행 중인, 준비 중인","A new policy is in the works for next semester."],
+["keep one's word","약속을 지키다","She always keeps her word."],
+["learn the ropes","요령을 배우다, 일을 익히다","It takes time to learn the ropes at a new job."],
+["make a mountain out of a molehill","침소봉대하다, 사소한 일을 과장하다","He's making a mountain out of a molehill over a small typo."],
+["name of the game","가장 중요한 것, 핵심","In this business, customer service is the name of the game."],
+["no love lost","서로 사이가 안 좋은","There's no love lost between the two rival teams."],
+["on cloud nine","매우 행복한, 구름 위를 걷는 듯한","She's been on cloud nine since she got the job offer."],
+["pick up the pace","속도를 높이다, 서두르다","We need to pick up the pace to finish on time."],
+["play devil's advocate","일부러 반대 입장을 취하다","Let me play devil's advocate for a moment."],
+["put the cart before the horse","일의 순서를 뒤바꾸다","Choosing the venue before setting a date is putting the cart before the horse."],
+["run in the family","집안 내력이다","A talent for music runs in the family."],
+["sit tight","가만히 기다리다","Sit tight, the results will be posted soon."],
+["under wraps","비밀로 하는, 숨겨진","The details of the new product are still under wraps."],
+["word of mouth","입소문","The small restaurant became popular through word of mouth."]
+];
+
+const DAY_SIZE = 20;
+const TOTAL_DAYS = Math.ceil(IDIOMS.length / DAY_SIZE);
+const STORAGE_KEY = "toefl_itp_progress_v1";
+
+let state = { mastered: new Set(), currentDay: 1 };
+let queue = [];
+let qIndex = 0;
+let showBack = false;
+let mode = "card";
+let quizPool = [];
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+const app = document.getElementById("app");
+const tabsEl = document.getElementById("tabs");
+const stageEl = document.getElementById("stage");
+const overallNumEl = document.getElementById("overallNum");
+const dayLabelEl = document.getElementById("dayLabel");
+const progFillEl = document.getElementById("progFill");
+const modeCardBtn = document.getElementById("modeCard");
+const modeQuizBtn = document.getElementById("modeQuiz");
+
+let cachedVoice = null;
+function pickVoice(){
+  if(cachedVoice) return cachedVoice;
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  cachedVoice = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang && v.lang.startsWith("en")) || null;
+  return cachedVoice;
+}
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged = () => { cachedVoice = null; pickVoice(); };
+}
+function speak(text){
+  if(!window.speechSynthesis){
+    alert("이 브라우저는 음성 재생을 지원하지 않아요.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.9;
+  const v = pickVoice();
+  if(v) utter.voice = v;
+  window.speechSynthesis.speak(utter);
+}
+
+function dayIndices(day){
+  const start = (day - 1) * DAY_SIZE;
+  const end = Math.min(start + DAY_SIZE, IDIOMS.length);
+  const arr = [];
+  for(let i = start; i < end; i++) arr.push(i);
+  return arr;
+}
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state.mastered = new Set(parsed.mastered || []);
+      state.currentDay = parsed.currentDay || 1;
+    }
+  }catch(e){
+    state = { mastered: new Set(), currentDay: 1 };
+  }
+}
+
+async function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      mastered: Array.from(state.mastered),
+      currentDay: state.currentDay
+    }));
+  }catch(e){}
+}
+
+function buildQueue(day){
+  queue = dayIndices(day).filter(i => !state.mastered.has(i));
+  if(queue.length === 0) queue = dayIndices(day).slice();
+  qIndex = 0;
+  showBack = false;
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = "";
+  for(let d = 1; d <= TOTAL_DAYS; d++){
+    const idxs = dayIndices(d);
+    const doneCount = idxs.filter(i => state.mastered.has(i)).length;
+    const tab = document.createElement("div");
+    tab.className = "tab" + (d === state.currentDay ? " active" : "") + (doneCount === idxs.length ? " done" : "");
+    tab.innerHTML = '<span class="d">Day ' + d + '</span>' + doneCount + '/' + idxs.length;
+    tab.onclick = () => {
+      state.currentDay = d;
+      buildQueue(d);
+      mode = "card";
+      updateModeButtons();
+      saveState();
+      renderAll();
+    };
+    tabsEl.appendChild(tab);
+  }
+}
+
+function renderOverall(){
+  overallNumEl.textContent = state.mastered.size + " / " + IDIOMS.length;
+}
+
+function updateModeButtons(){
+  modeCardBtn.classList.toggle("on", mode === "card");
+  modeQuizBtn.classList.toggle("on", mode === "quiz");
+}
+
+function renderProgress(){
+  const idxs = dayIndices(state.currentDay);
+  const doneCount = idxs.filter(i => state.mastered.has(i)).length;
+  const pct = Math.round((doneCount / idxs.length) * 100);
+  progFillEl.style.width = pct + "%";
+  dayLabelEl.textContent = "Day " + state.currentDay + " · " + doneCount + "/" + idxs.length + " 완료";
+}
+
+function renderCardStage(){
+  const idxs = dayIndices(state.currentDay);
+  if(queue.length === 0 || qIndex >= queue.length){
+    const allDone = idxs.every(i => state.mastered.has(i));
+    stageEl.innerHTML =
+      '<div class="empty"><div class="big">' + (allDone ? "🎉" : "👏") + '</div>' +
+      (allDone
+        ? "Day " + state.currentDay + "의 숙어 20개를 모두 외웠어요!"
+        : "이번 라운드를 마쳤어요. 다시 복습해볼까요?") +
+      '<br><br>' +
+      '<button class="qbtn" id="restartBtn">' + (allDone ? "다시 복습하기" : "다시 시도하기") + '</button> ' +
+      (state.currentDay < TOTAL_DAYS ? '<button class="qbtn" id="nextDayBtn">다음 날로 이동</button>' : '') +
+      '</div>';
+    document.getElementById("restartBtn").onclick = () => {
+      buildQueue(state.currentDay);
+      renderAll();
+    };
+    const nb = document.getElementById("nextDayBtn");
+    if(nb){
+      nb.onclick = () => {
+        state.currentDay += 1;
+        buildQueue(state.currentDay);
+        saveState();
+        renderAll();
+      };
+    }
+    return;
+  }
+  const idx = queue[qIndex];
+  const [idiom, meaning, example] = IDIOMS[idx];
+  const isMastered = state.mastered.has(idx);
+  stageEl.innerHTML =
+    '<div class="hint">' + (qIndex + 1) + ' / ' + queue.length + ' · 카드를 눌러 뒤집어 보세요</div>' +
+    '<div class="cardwrap"><div class="card" id="flipCard">' +
+      '<div class="stamp' + (isMastered ? ' show' : '') + '">외움</div>' +
+      (showBack
+        ? '<div class="cardtag">뜻 · 예문</div>' +
+          '<div class="idiomrow"><div class="meaning">' + meaning + '</div></div>' +
+          '<div class="examplerow"><div class="example">' + example + '</div><button class="speakbtn small" id="speakExampleBtn" aria-label="예문 발음 듣기" title="예문 듣기">▶</button></div>'
+        : '<div class="cardtag">idiom</div><div class="idiomrow"><div class="idiom">' + idiom + '</div><button class="speakbtn" id="speakIdiomBtn" aria-label="발음 듣기" title="발음 듣기">▶</button></div>')
+    + '</div></div>' +
+    '<div class="actions">' +
+      '<button class="btn review" id="reviewBtn">다시 볼게요</button>' +
+      '<button class="btn known" id="knownBtn">외웠어요</button>' +
+    '</div>';
+
+  document.getElementById("flipCard").onclick = () => {
+    showBack = !showBack;
+    renderCardStage();
+  };
+  const speakIdiomBtn = document.getElementById("speakIdiomBtn");
+  if(speakIdiomBtn){
+    speakIdiomBtn.onclick = (e) => {
+      e.stopPropagation();
+      speak(idiom);
+    };
+  }
+  const speakExampleBtn = document.getElementById("speakExampleBtn");
+  if(speakExampleBtn){
+    speakExampleBtn.onclick = (e) => {
+      e.stopPropagation();
+      speak(example);
+    };
+  }
+  document.getElementById("reviewBtn").onclick = (e) => {
+    e.stopPropagation();
+    const item = queue.splice(qIndex, 1)[0];
+    queue.push(item);
+    showBack = false;
+    renderCardStage();
+  };
+  document.getElementById("knownBtn").onclick = (e) => {
+    e.stopPropagation();
+    state.mastered.add(idx);
+    queue.splice(qIndex, 1);
+    showBack = false;
+    saveState();
+    renderTabs();
+    renderOverall();
+    renderProgress();
+    renderCardStage();
+  };
+}
+
+function buildQuizPool(){
+  quizPool = dayIndices(state.currentDay).slice();
+  for(let i = quizPool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizPool[i], quizPool[j]] = [quizPool[j], quizPool[i]];
+  }
+  quizIdx = 0;
+  quizScore = 0;
+  quizAnswered = false;
+}
+
+function renderQuizStage(){
+  if(quizIdx >= quizPool.length){
+    stageEl.innerHTML =
+      '<div class="empty"><div class="big">📝</div>' +
+      'Day ' + state.currentDay + ' 퀴즈 완료! 점수: ' + quizScore + ' / ' + quizPool.length +
+      '<br><br><button class="qbtn" id="retryQuiz">다시 풀기</button></div>';
+    document.getElementById("retryQuiz").onclick = () => {
+      buildQuizPool();
+      renderQuizStage();
+    };
+    return;
+  }
+  const idx = quizPool[quizIdx];
+  const [idiom, meaning] = IDIOMS[idx];
+  const dayIdxs = dayIndices(state.currentDay).filter(i => i !== idx);
+  const shuffled = dayIdxs.sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = shuffled.map(i => IDIOMS[i][1]);
+  options.push(meaning);
+  for(let i = options.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  quizAnswered = false;
+  stageEl.innerHTML =
+    '<div class="qcard">' +
+      '<div class="hint" style="margin-bottom:6px;">문제 ' + (quizIdx + 1) + ' / ' + quizPool.length + ' · 점수 ' + quizScore + '</div>' +
+      '<div class="qidiom idiomrow">' + idiom + '<button class="speakbtn small" id="speakQuizBtn" aria-label="발음 듣기" title="발음 듣기">▶</button></div>' +
+      '<div id="qopts"></div>' +
+      '<div class="qfoot" id="qfoot"></div>' +
+    '</div>';
+  const speakQuizBtn = document.getElementById("speakQuizBtn");
+  if(speakQuizBtn){
+    speakQuizBtn.onclick = (e) => {
+      e.stopPropagation();
+      speak(idiom);
+    };
+  }
+  const optsEl = document.getElementById("qopts");
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "qopt";
+    b.textContent = opt;
+    b.onclick = () => {
+      if(quizAnswered) return;
+      quizAnswered = true;
+      const correct = opt === meaning;
+      if(correct){
+        quizScore++;
+        state.mastered.add(idx);
+        saveState();
+        renderTabs();
+        renderOverall();
+        renderProgress();
+      }
+      Array.from(optsEl.children).forEach(child => {
+        if(child.textContent === meaning) child.classList.add("correct");
+        else if(child === b) child.classList.add("wrong");
+      });
+      document.getElementById("qfoot").innerHTML =
+        (correct ? "정답이에요!" : "아쉬워요, 정답은 위에 표시했어요.") +
+        ' <button class="qbtn" id="nextQ" style="margin-left:8px;">다음 문제</button>';
+      document.getElementById("nextQ").onclick = () => {
+        quizIdx++;
+        renderQuizStage();
+      };
+    };
+    optsEl.appendChild(b);
+  });
+}
+
+function renderAll(){
+  renderTabs();
+  renderOverall();
+  renderProgress();
+  if(mode === "card") renderCardStage();
+  else renderQuizStage();
+}
+
+modeCardBtn.onclick = () => {
+  mode = "card";
+  updateModeButtons();
+  buildQueue(state.currentDay);
+  renderAll();
+};
+modeQuizBtn.onclick = () => {
+  mode = "quiz";
+  updateModeButtons();
+  buildQuizPool();
+  renderAll();
+};
+
+(async function init(){
+  await loadState();
+  buildQueue(state.currentDay);
+  updateModeButtons();
+  renderAll();
+})();
+</script>
+</body>
+</html>
